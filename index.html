@@ -1,0 +1,634 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wallet Discounts</title>
+<meta name="claude:search" content="A searchable wallet of member and customer discounts from seven memberships, loyalty cards, a bank and an insurer, set up for Gothenburg. Tap a coloured card to filter by membership, pick a category or search for a shop or place. Partners offered on several cards are merged, with the best option marked. Works like a benefits finder or discount directory.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a wallet of member and customer cards that double as filters, a sticky search bar, then offers grouped by what you'd spend on */
+:root{
+  --bg:#f3f5f1; --surface:#ffffff; --ink:#1a1d1a; --muted:#5a615b; --line:#dbe0d7;
+  --hgf:#b3263e; --nsf:#557619; --coop:#0a7b67; --swb:#b65308; --th:#1f5aa6; --uni:#6b3fa0; --ica:#b0247f;
+  --hgf-soft:#f8e5e8; --nsf-soft:#e8efd9; --coop-soft:#dbefe9; --swb-soft:#fbe7d6; --th-soft:#e0eaf7; --uni-soft:#ece4f6; --ica-soft:#f8e1f0;
+  --on-org:#ffffff; --focus:#1f4fd1; --warn:#7a5a00; --warn-soft:#f7efcf;
+  --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111412; --surface:#1a1e1b; --ink:#eceee9; --muted:#a2a9a3; --line:#2d332e;
+    --hgf:#f07a8c; --nsf:#a9c96a; --coop:#52c9ad; --swb:#f5a35c; --th:#86b4f0; --uni:#c3a3ec; --ica:#e889cf;
+    --hgf-soft:#3b1e24; --nsf-soft:#263016; --coop-soft:#13302a; --swb-soft:#3a2614; --th-soft:#18263b; --uni-soft:#2a2036; --ica-soft:#361a30;
+    --on-org:#111412; --focus:#86a8ff; --warn:#e9cc6a; --warn-soft:#352d12;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111412; --surface:#1a1e1b; --ink:#eceee9; --muted:#a2a9a3; --line:#2d332e;
+  --hgf:#f07a8c; --nsf:#a9c96a; --coop:#52c9ad; --swb:#f5a35c; --th:#86b4f0; --uni:#c3a3ec; --ica:#e889cf;
+  --hgf-soft:#3b1e24; --nsf-soft:#263016; --coop-soft:#13302a; --swb-soft:#3a2614; --th-soft:#18263b; --uni-soft:#2a2036; --ica-soft:#361a30;
+  --on-org:#111412; --focus:#86a8ff; --warn:#e9cc6a; --warn-soft:#352d12;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button{font:inherit;color:inherit}
+
+/* Header */
+.top{padding-block:36px 20px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,5.4vw,3.4rem);line-height:1;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.lead{max-width:62ch;color:var(--muted);margin:14px 0 0;font-size:1.0625rem}
+
+/* Wallet cards */
+.cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:26px}
+.mcard{position:relative;aspect-ratio:1.586;max-width:100%;min-width:0;border-radius:13px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;border:1.5px solid transparent;background:var(--c);color:var(--on-org);overflow:hidden;transition:transform .15s ease,background-color .15s ease}
+.mcard::before{content:"";position:absolute;right:11px;top:11px;width:18px;aspect-ratio:1.3;border-radius:5px;border:1.5px solid currentColor;opacity:.45;background:repeating-linear-gradient(90deg,transparent 0 30%,currentColor 30% 34%,transparent 34% 66%,currentColor 66% 70%,transparent 70%);background-clip:padding-box}
+.mcard .nm{font-family:var(--display);font-weight:700;font-size:.95rem;line-height:1.1;padding-right:24px;hyphens:manual;overflow-wrap:break-word}
+.mcard .role{display:block;font-family:var(--body);font-weight:500;font-size:.72rem;opacity:.85;margin-top:3px}
+.mcard .ft{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;font-family:var(--mono);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase}
+.mcard .cnt{font-family:var(--display);font-size:1.35rem;font-weight:700;letter-spacing:-.02em;text-transform:none;line-height:1;font-variant-numeric:tabular-nums}
+.mcard .cnt small{font-family:var(--mono);font-size:.6rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;margin-left:4px;opacity:.85}
+.mcard[aria-pressed="false"]{background:var(--surface);color:var(--muted);border:1.5px dashed var(--line)}
+.mcard[aria-pressed="false"] .state::before{content:"Hidden"}
+.mcard[aria-pressed="true"] .state::before{content:""}
+.mcard:hover{transform:translateY(-2px)}
+.c-hgf{--c:var(--hgf)} .c-nsf{--c:var(--nsf)} .c-coop{--c:var(--coop)} .c-swb{--c:var(--swb)} .c-th{--c:var(--th)} .c-uni{--c:var(--uni)} .c-ica{--c:var(--ica)}
+.cardhint{font-size:.8125rem;color:var(--muted);margin:10px 0 0}
+@media (min-width:1100px){ .mcard{aspect-ratio:1.25} .mcard .nm{font-size:.82rem} .mcard .role{font-size:.68rem} }
+@media (max-width:1099px){
+  .cards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-top:3px;padding-bottom:8px;scrollbar-width:thin}
+  .mcard{flex:0 0 11.5rem;scroll-snap-align:start}
+}
+
+/* Sticky search */
+.toolbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:22px}
+.toolbar .wrap{padding-block:12px;display:flex;flex-direction:column;gap:10px}
+.search{position:relative}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+#q{width:100%;font:inherit;font-size:1.0625rem;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 44px 12px 40px;outline:none}
+#q:focus{border-color:var(--ink)}
+#q::placeholder{color:var(--muted)}
+#clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:transparent;border-radius:8px;cursor:pointer;color:var(--muted);font-size:1.25rem;line-height:1}
+#clear:hover{background:var(--bg)}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:.875rem;color:var(--muted)}
+.opts label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.opts input{accent-color:var(--ink);width:16px;height:16px;margin:0}
+#count{margin-left:auto;font-family:var(--mono);font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+
+/* Category chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-block:18px 4px}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.875rem;cursor:pointer;display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap}
+.chip .n{font-family:var(--mono);font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] .n{color:inherit;opacity:.7}
+.chip:disabled{opacity:.4;cursor:default}
+@media (max-width:640px){ .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin} }
+
+/* Sections */
+main{padding-bottom:48px}
+.sec{margin-top:30px}
+.sec h2{font-family:var(--display);font-weight:700;font-size:1.375rem;letter-spacing:-.01em;margin:0 0 12px;display:flex;align-items:baseline;gap:10px;text-wrap:balance}
+.sec h2 .n{font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--muted);letter-spacing:.04em}
+.sec .sub{color:var(--muted);font-size:.9375rem;margin:-6px 0 14px;max-width:62ch}
+
+/* Overlap panel */
+.overlap{border:1.5px solid var(--ink);border-radius:14px;background:var(--surface);overflow:hidden}
+.orow{display:grid;grid-template-columns:9rem minmax(0,1fr) minmax(0,1.3fr);gap:14px 20px;padding:16px 18px;align-items:start}
+.orow + .orow{border-top:1px dashed var(--line)}
+.orow h3{font-family:var(--display);font-size:1.125rem;margin:0;line-height:1.2}
+.opts-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.oline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.oline b{font-family:var(--display);font-size:1.0625rem;font-variant-numeric:tabular-nums;color:var(--orgc)}
+.oline.ended b{text-decoration:line-through;color:var(--muted)}
+.oline .x{font-size:.8125rem;color:var(--muted)}
+.verdict{font-size:.9375rem;margin:0;min-width:0}
+@media (max-width:760px){ .orow{grid-template-columns:minmax(0,1fr);gap:8px} }
+
+/* Offer cards */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:820px){ .grid{grid-template-columns:minmax(0,1fr)} }
+.offer{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.fig{font-family:var(--display);font-weight:700;font-size:1.55rem;line-height:1.02;letter-spacing:-.015em;color:var(--orgc);font-variant-numeric:tabular-nums;overflow-wrap:break-word;min-width:0}
+.fig.long{font-size:1.15rem;line-height:1.1}
+.fig small{display:block;font-family:var(--body);font-weight:500;font-size:.75rem;letter-spacing:0;color:var(--muted);margin-top:5px;line-height:1.3}
+.ob{min-width:0;display:flex;flex-direction:column;gap:6px}
+.oh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.oh h3{font-family:var(--display);font-weight:700;font-size:1.125rem;line-height:1.2;margin:0;text-wrap:balance;min-width:0}
+.tag{flex:none;font-family:var(--mono);font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;padding:3px 7px;border-radius:5px;background:var(--orgsoft);color:var(--orgc);white-space:nowrap}
+.needs{margin:-2px 0 0;font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--orgc)}
+.ob p{margin:0;font-size:.9375rem}
+.ob .how{font-size:.8438rem;color:var(--muted)}
+.ob .how b{font-weight:600;color:var(--ink)}
+.of{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:4px;font-size:.8125rem}
+.of a{color:var(--muted);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line)}
+.of a:hover{color:var(--ink);text-decoration-color:currentColor}
+.st{font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.st.official::before{background:var(--coop)}
+.st.reported{color:var(--warn);border:1px dashed var(--warn);padding:1px 7px;border-radius:5px}
+.st.reported::before{background:var(--warn)}
+.offer.ended{background:transparent;border-style:dashed}
+.offer.ended .fig{color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px}
+.o-hgf{--orgc:var(--hgf);--orgsoft:var(--hgf-soft)} .o-nsf{--orgc:var(--nsf);--orgsoft:var(--nsf-soft)} .o-coop{--orgc:var(--coop);--orgsoft:var(--coop-soft)}
+.o-swb{--orgc:var(--swb);--orgsoft:var(--swb-soft)} .o-th{--orgc:var(--th);--orgsoft:var(--th-soft)} .o-uni{--orgc:var(--uni);--orgsoft:var(--uni-soft)} .o-ica{--orgc:var(--ica);--orgsoft:var(--ica-soft)}
+
+/* Merged entry: one partner, one row per card */
+.offer.merged{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
+.mhead{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mhead p{margin:0;font-size:.9375rem}
+.mcount{flex:none;font-family:var(--mono);font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.mopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px}
+.mopt{min-width:0;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:var(--bg)}
+.mopt.best{border:1.5px solid var(--orgc)}
+.mopt .fig{font-size:1.35rem}
+.mopt.ended .fig{color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px}
+.mopt p{margin:0;font-size:.875rem}
+.mopt .how{font-size:.8125rem;color:var(--muted)}
+.mopt .how b{font-weight:600;color:var(--ink)}
+.mopt .of{margin-top:auto;padding-top:4px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bestpill{font-family:var(--mono);font-size:.64rem;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:var(--orgc);color:var(--on-org)}
+.offer.merged .verdict{font-size:.9375rem;margin:0;padding-top:10px;border-top:1px dashed var(--line)}
+.offer.merged .verdict b{font-weight:600}
+@media (max-width:420px){ .offer{grid-template-columns:5.25rem minmax(0,1fr);gap:12px;padding:14px} .fig{font-size:1.3rem} .fig.long{font-size:1.02rem} }
+
+mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
+
+/* Empty state */
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center;color:var(--muted);margin-top:24px}
+.empty strong{display:block;font-family:var(--display);font-size:1.25rem;color:var(--ink);margin-bottom:6px}
+.empty button{margin-top:14px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;cursor:pointer}
+
+/* About */
+.about{border-top:1px solid var(--line);margin-top:44px;padding-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:.9063rem;color:var(--muted)}
+.about h2{font-family:var(--display);font-size:1.0625rem;color:var(--ink);margin:0 0 8px}
+.about p{margin:0 0 8px;max-width:60ch}
+.about b{color:var(--ink)}
+.about ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.about a{color:var(--ink)}
+@media (max-width:760px){ .about{grid-template-columns:minmax(0,1fr)} }
+
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} .mcard:hover{transform:none} }
+</style>
+
+<header class="top wrap">
+  <p class="eyebrow">Hyresgästföreningen · Naturskyddsföreningen · Coop · ICA · Unionen · Swedbank · Trygg-Hansa · Göteborg edition · updated 8 Dec 2026</p>
+  <h1>All your cards. Every discount.</h1>
+  <p class="lead">All the member and customer discounts from your memberships, loyalty cards, union, bank and insurer in one searchable list. Set up for Göteborg: offers that only work in other cities are left out. Search for a shop, a place or what you need, like “train”, “bio” or “apotek”.</p>
+  <div class="cards" id="cards" role="group" aria-label="Filter by membership"></div>
+  <p class="cardhint">Tap a card to show or hide its offers.</p>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Search partners, e.g. ferry, gym, Stena" aria-label="Search discounts">
+      <button id="clear" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="officialOnly"> Only confirmed on official pages</label>
+      <label><input type="checkbox" id="showEnded"> Show ended offers</label>
+      <span id="count" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+  <div id="results"></div>
+
+  <footer class="about">
+    <div>
+      <h2>What the labels mean</h2>
+      <p><b>Official page</b> means the offer appears on the organisation’s own website or flyers.</p>
+      <p><b>Check before use</b> means it was listed by a local branch, an older newsletter or a third-party site. It probably exists, but the figure may be out of date.</p>
+      <p><b>Needs …</b> means the offer only works with that card, package or product, for example a Swedbank Mastercard Guld.</p>
+    </div>
+    <div>
+      <h2>Points, logins and codes</h2>
+      <p>Coop: 100 bonus points are worth 1 kr, so “4 p/kr” means about 4 % back. Since 1 September 2026 bonus is paid out automatically in the checkout.</p>
+      <p>Swedbank: the full card offer list is in the app under Kort → your card → Erbjudande från Mastercard.</p>
+      <p>Trygg-Hansa’s partner pages were last updated in March 2024, so test a code before you rely on it.</p>
+      <p>Unionen: the shared TCO offers only show their discount after you log in at unionen.se.</p>
+      <p>ICA: Stammis bonus is a fixed amount each month, not a percentage. Partner offers are booked on ica.se while logged in.</p>
+    </div>
+    <div>
+      <h2>Full official lists</h2>
+      <ul>
+        <li><a href="https://www.hyresgastforeningen.se/formaner/" target="_blank" rel="noopener">Hyresgästföreningen förmåner</a> (local Göteborg offers are only shown in the app)</li>
+        <li><a href="https://www.naturskyddsforeningen.se/artiklar/medlemsrabatter/" target="_blank" rel="noopener">Naturskyddsföreningen medlemsrabatter</a></li>
+        <li><a href="https://www.coop.se/medlem/partnererbjudanden/" target="_blank" rel="noopener">Coop partnererbjudanden</a></li>
+        <li><a href="https://www.swedbank.se/privat/kort/kreditkort/kreditkort-mastercard-guld/erbjudanden-mastercard-guld.html" target="_blank" rel="noopener">Swedbank Mastercard Guld</a> and <a href="https://www.swedbank.se/privat/kort/kreditkort/kreditkort-mastercard-platinum/erbjudanden-mastercard-platinum.html" target="_blank" rel="noopener">Platinum</a> offers</li>
+        <li><a href="https://www.trygghansa.se/om-trygghansa/kundformaner" target="_blank" rel="noopener">Trygg-Hansa kundförmåner</a></li>
+        <li><a href="https://www.unionen.se/medlemskapet/medlemsformaner" target="_blank" rel="noopener">Unionen medlemsförmåner</a> (plus TCO offers after login)</li>
+        <li><a href="https://www.ica.se/stammis/partnererbjudanden/" target="_blank" rel="noopener">ICA Stammis partnererbjudanden</a></li>
+      </ul>
+      <p style="margin-top:10px">Offers change often. Check the partner’s terms before you buy.</p>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+const SH = "­"; // soft hyphen for long names on small cards
+const ORGS = {
+  hgf:{name:"Hyresgästföreningen", card:"Hyresgäst"+SH+"föreningen", role:"Tenants’ union", tag:"Hyresgäst"},
+  nsf:{name:"Naturskyddsföreningen", card:"Naturskydds"+SH+"föreningen", role:"Nature conservation", tag:"Naturskydd"},
+  coop:{name:"Coop", card:"Coop", role:"Ditt Coop", tag:"Coop"},
+  ica:{name:"ICA", card:"ICA", role:"Stammis", tag:"ICA"},
+  uni:{name:"Unionen", card:"Unionen", role:"Trade union", tag:"Unionen"},
+  swb:{name:"Swedbank", card:"Swedbank", role:"Bank cards", tag:"Swedbank"},
+  th:{name:"Trygg-Hansa", card:"Trygg-Hansa", role:"Insurance", tag:"Trygg-Hansa"}
+};
+const CATS = [
+  ["travel","Travel & stays"],
+  ["culture","Culture & entertainment"],
+  ["experiences","Experiences & days out"],
+  ["shopping","Shopping"],
+  ["health","Health, beauty & fitness"],
+  ["home","Home, mobile & energy"],
+  ["car","Car & vehicles"],
+  ["pets","Pets"],
+  ["money","Insurance & money"],
+  ["perks","Included in membership"]
+];
+const CATNAME = Object.fromEntries(CATS);
+
+const U = {
+  hgf:"https://www.hyresgastforeningen.se/formaner/",
+  hgfN:"https://www.hyresgastforeningen.se/formaner/nationella/",
+  nsf:"https://www.naturskyddsforeningen.se/artiklar/medlemsrabatter/",
+  coop:"https://www.coop.se/medlem/partnererbjudanden/",
+  swG:"https://www.swedbank.se/privat/kort/kreditkort/kreditkort-mastercard-guld/erbjudanden-mastercard-guld.html",
+  swP:"https://www.swedbank.se/privat/kort/kreditkort/kreditkort-mastercard-platinum/erbjudanden-mastercard-platinum.html",
+  swN:"https://www.swedbank.se/privat/nyckelkund/december-2025.html",
+  thK:"https://www.trygghansa.se/om-trygghansa/kundformaner/",
+  uniF:"https://www.unionen.se/medlemskapet/medlemsformaner/",
+  icaP:"https://www.ica.se/stammis/partnererbjudanden/alla-erbjudanden/",
+  icaB:"https://www.ica.se/stammis/bonus-och-formaner/",
+  th:"https://www.trygghansa.se/"
+};
+const SWHOW = "Pay with the card. To see the offer, open the app: Kort → your card → Erbjudande från Mastercard.";
+const ICAHOW = "Book through the offer page on ica.se, logged in as a Stammis.";
+
+// status: official = on the organisation's own site/flyer; reported = local branch, old newsletter or third-party listing; ended = no longer valid
+const OFFERS = [
+  // ---- Hyresgästföreningen ----
+  {org:"hgf",partner:"Filmstaden",fig:"115 kr",sub:"per ticket",cat:"culture",group:"filmstaden",desc:"Cinema tickets at one member price whatever seat you choose. Not valid for IMAX, VIP or Plus seats.",how:"Buy digital codes when logged in; tickets arrive by email as printable PDFs. Paper tickets were dropped in early 2026.",status:"official",url:U.hgfN+"filmstaden2/filmstaden/",tags:"bio cinema movie film biljett"},
+  {org:"hgf",partner:"Bio.se",fig:"110 kr",sub:"per ticket",cat:"culture",desc:"Tickets at more than 100 independent cinemas across Sweden, from small-town halls to classic city cinemas.",how:"Buy through the member offer page.",status:"official",url:U.hgfN+"biose/biose/",tags:"bio cinema movie film independent oberoende"},
+  {org:"hgf",partner:"BookBeat",fig:"12 weeks free",cat:"culture",group:"bookbeat",desc:"Free audiobook streaming trial.",how:"Via the member link. Listed by a local branch in 2024.",status:"reported",url:U.hgf,tags:"ljudbok audiobook books böcker streaming"},
+  {org:"hgf",partner:"Snälltåget",fig:"10 %",cat:"travel",desc:"All journeys, including night trains to Åre and the Jämtland mountains, Berlin and Hamburg.",how:"Book with the member discount code.",status:"official",url:U.hgfN+"snalltaget/",tags:"tåg train nattåg night fjäll ski berlin"},
+  {org:"hgf",partner:"Vy bus4you & Vy express",fig:"8 %",cat:"travel",desc:"Long-distance buses to cities in Sweden, Norway and Denmark.",how:"Discount code on the member page.",status:"official",url:U.hgfN+"bus4you/",tags:"buss bus coach"},
+  {org:"hgf",partner:"Tallink Silja Line",fig:"up to 35 %",cat:"travel",group:"tallink",desc:"Selected cruises and regular sailings to Tallinn, Helsinki and Turku (Åbo). Not on special cruises, limited places, fuel and emission surcharges extra.",how:"The discount code shows when you log in.",status:"official",url:U.hgfN+"tallink-silja/",tags:"kryssning cruise färja ferry båt finland estland"},
+  {org:"hgf",partner:"Stena Line",fig:"10 %",cat:"travel",group:"stena",desc:"Ferries to Denmark, Germany, Poland and Latvia.",how:"Book via the member offer.",status:"official",url:U.hgf,tags:"färja ferry båt boat kryssning"},
+  {org:"hgf",partner:"Viking Line",fig:"Offers",cat:"travel",group:"viking",desc:"Recurring member campaigns on Baltic cruises.",how:"See current campaign in the app.",status:"reported",url:U.hgf,tags:"kryssning cruise färja ferry båt"},
+  {org:"hgf",partner:"First Camp",fig:"15 %",cat:"travel",group:"firstcamp",desc:"Cabins and camping at more than 70 sites in Sweden, Norway and Denmark. Dogs welcome at every site.",how:"Book with the member code.",status:"official",url:U.hgfN+"first-camp/",tags:"camping stuga cabin husvagn husbil semester"},
+  {org:"hgf",partner:"Best Western",fig:"15 %",cat:"travel",desc:"More than 150 hotels in Sweden, Norway and Denmark.",how:"Book through the member link.",status:"official",url:U.hgf,tags:"hotell hotel weekend"},
+  {org:"hgf",partner:"MABI",fig:"15 %",cat:"travel",desc:"Car rental off the lowest web price: small and large cars, minibuses and vans at 100+ locations, airports and central stations.",how:"Book through the member link.",status:"official",url:U.hgf,tags:"hyrbil car rental flyttbil van bil"},
+  {org:"hgf",partner:"Live it",fig:"15 %",cat:"experiences",group:"liveit",desc:"Experience gifts, from spa days to adventure activities.",how:"Discount code on the member page.",status:"official",url:U.hgfN+"live-it/",tags:"upplevelse experience present gift spa"},
+  {org:"hgf",partner:"Adlibris",fig:"8 %",cat:"shopping",desc:"Books plus almost the whole range: yarn, baby products, board games and puzzles.",how:"Discount code when logged in.",status:"official",url:U.hgfN+"adlibris2/adlibris/",tags:"böcker books bok garn yarn spel games pussel"},
+  {org:"hgf",partner:"Euroflorist",fig:"15 %",cat:"shopping",desc:"Flowers, bouquets and pot plants ordered online for delivery in Sweden.",how:"Discount code on the member page.",status:"official",url:U.hgfN+"euroflorist2/euroflorist/",tags:"blommor flowers bukett present"},
+  {org:"hgf",partner:"inkClub",fig:"13 %",cat:"shopping",desc:"Printer ink, toner and office supplies.",how:"Via the member link.",status:"reported",url:U.hgf,tags:"bläck ink skrivare printer kontor"},
+  {org:"hgf",partner:"DOZ Apotek",fig:"15 %",sub:"over 345 kr",cat:"health",desc:"Pharmacy range online and in every DOZ store, including supplements and skin care.",how:"Show membership in store or use the code online.",status:"official",url:U.hgfN+"doz/",tags:"apotek pharmacy hudvård skincare kosttillskott"},
+  {org:"hgf",partner:"Actic",fig:"20 %",cat:"health",group:"actic",desc:"Gym and swimming memberships.",how:"Via the member offer.",status:"reported",url:U.hgf,tags:"gym träning fitness simhall swim"},
+  {org:"hgf",partner:"Nordic Wellness",fig:"30 %",cat:"health",desc:"Gym membership. Listed by a local branch in 2024.",how:"Via the member offer.",status:"reported",url:U.hgf,tags:"gym träning fitness"},
+  {org:"hgf",partner:"Vaccinova",fig:"15–20 %",cat:"health",desc:"Travel and seasonal vaccinations.",how:"Via the member offer.",status:"reported",url:U.hgf,tags:"vaccin vaccination resa travel"},
+  {org:"hgf",partner:"Hallon",fig:"9 kr/mo",sub:"for 5 months",cat:"home",desc:"5 GB mobile plan for 9 kr a month for five months, then 10 % off for as long as you stay: 98 kr instead of 109 kr.",how:"Sign up through the member page.",status:"official",url:U.hgfN+"hallon/",tags:"mobil mobile abonnemang phone surf"},
+  {org:"hgf",partner:"Stöldskyddsföreningen",fig:"up to 15 %",cat:"home",desc:"Locks, alarms and property marking from the Swedish Theft Prevention Association.",how:"Via the member offer.",status:"reported",url:U.hgf,tags:"ssf lås lock larm alarm stöld theft"},
+  {org:"hgf",partner:"Fortum",fig:"4 öre/kWh",cat:"home",desc:"Discount on your electricity price. Listed by a local branch in 2024.",how:"Via the member offer.",status:"reported",url:U.hgf,tags:"el electricity energi elavtal"},
+  {org:"hgf",partner:"BoKvar insurance",fig:"3 mo free",cat:"money",desc:"Gjensidige insurance that helps you keep paying rent if you lose your job or are on long-term sick leave. Free for new members for three months, then 139 kr a month.",how:"Starts automatically for new members.",status:"official",url:"https://www.hyresgastforeningen.se/medlem/om-medlemskapet/hyrestrygghet/",tags:"försäkring insurance gjensidige arbetslös unemployment hyra rent"},
+  {org:"hgf",partner:"Gjensidige home & car insurance",fig:"up to 20 %",cat:"money",group:"homeins",gname:"Gjensidige",desc:"Discount on home insurance and car insurance.",how:"Via Gjensidige’s Hyresgästföreningen page.",status:"reported",url:U.hgf,tags:"hemförsäkring home insurance bilförsäkring car försäkring"},
+  {org:"hgf",partner:"Fonus",fig:"500–2 000 kr",cat:"money",group:"fonus",desc:"Discount on funeral arrangements. Listed by a local branch in 2024.",how:"Mention your membership when ordering.",status:"reported",url:U.hgf,tags:"begravning funeral"},
+  {org:"hgf",partner:"Tenancy legal advice",fig:"Included",cat:"perks",desc:"Legal advice and support if you end up in a dispute with your landlord, and a say in rent negotiations.",how:"Call 0771-443 443 or use Mina sidor.",status:"official",url:"https://www.hyresgastforeningen.se/medlem/om-medlemskapet/hyrestrygghet/",tags:"juridik legal hyresvärd landlord jurist"},
+  {org:"hgf",partner:"Förmånsappen",fig:"Included",cat:"perks",desc:"Digital member card, cinema ticket purchases and the full list of national and local discounts near you.",how:"App Store or Google Play.",status:"official",url:"https://www.hyresgastforeningen.se/om-oss/om-webbplatsen/formansappen/",tags:"app medlemskort member card lokala local"},
+
+  // ---- Naturskyddsföreningen ----
+  {org:"nsf",partner:"VR Snabbtåg",fig:"11 %",cat:"travel",desc:"Train journeys between Stockholm and Göteborg.",how:"Book via your member pages (BankID login).",status:"official",url:"https://www.naturskyddsforeningen.se/medlem/artiklar/medlemsrabatt-pa-tagresor-med-vr-snabbtag/",tags:"tåg train göteborg stockholm"},
+  {org:"nsf",partner:"Society cabins",fig:"Member price",cat:"travel",desc:"Rent Naturskyddsföreningen’s cabins around Sweden at member rates.",how:"Book through the cabin page.",status:"official",url:"https://www.naturskyddsforeningen.se/artiklar/hyr-en-stuga/",tags:"stuga cabin hyra semester natur"},
+  {org:"nsf",partner:"Skjutsgruppen",fig:"Included",cat:"travel",desc:"Ask for or offer a seat for ride-sharing anywhere.",how:"Via the partnership page.",status:"official",url:"https://www.naturskyddsforeningen.se/artiklar/foretagssamarbeten-skjutsgruppen/",tags:"samåkning ride share bil car"},
+  {org:"nsf",partner:"SJ",fig:"10 %",cat:"travel",group:"sj",desc:"The SJ train discount ended on 31 August 2026 after nine years. Older pages may still list it.",how:"No longer available.",status:"ended",url:"https://www.sverigesnatur.org/aktuellt/sj-bryter-med-naturskyddsforeningen/",tags:"tåg train"},
+  {org:"nsf",partner:"Grön Interiör",fig:"10 %",cat:"home",desc:"Organic and eco interior shop, whole range.",how:"Enter your member number in the order comment field plus the discount code from your member pages.",status:"official",url:"https://www.groninterior.se/naturskyddsforeningen/",tags:"inredning interior ekologisk organic textil hem home"},
+  {org:"nsf",partner:"Repamera",fig:"10 %",cat:"home",desc:"Repairs, alterations, washing and care of your clothes.",how:"Code on your member pages (BankID).",status:"official",url:U.nsf,tags:"laga repair kläder clothes skräddare tailor tvätt"},
+  {org:"nsf",partner:"Aumla",fig:"Discount",cat:"health",desc:"Digital programmes for health, wellbeing, diet and training.",how:"Details on your member pages (BankID).",status:"official",url:U.nsf,tags:"hälsa health träning training kost diet app"},
+  {org:"nsf",partner:"Will & legal advice",fig:"Free will",cat:"money",desc:"Draw up your will for free, or get discounted legal advice and help writing one.",how:"Via the testament page.",status:"official",url:"https://www.naturskyddsforeningen.se/artiklar/testamente-lat-naturen-ga-i-arv/",tags:"testamente will juridik legal"},
+  {org:"nsf",partner:"Sveriges Natur",fig:"Included",cat:"perks",desc:"Sweden’s largest nature and environment magazine, five issues a year.",how:"Sent to members automatically.",status:"official",url:"https://www.sverigesnatur.org/",tags:"tidning magazine"},
+  {org:"nsf",partner:"Naturskyddsföreningen i Göteborg",fig:"Free",cat:"perks",desc:"The Gothenburg branch, with about 14 000 members, runs nature walks, talks and interest groups such as its sea group. Office at Första Långgatan 28B.",how:"See the branch’s website for upcoming activities.",status:"official",url:"https://goteborg.naturskyddsforeningen.se/",tags:"aktiviteter activities naturvandring walk workshop göteborg lokal local havsgruppen"},
+
+  // ---- Coop ----
+  {org:"coop",partner:"SJ",fig:"from 5 %",cat:"travel",group:"sj",desc:"Train tickets. Campaign weeks have given 15 % on tickets and pre-ordered food, plus bonus points on the whole purchase.",how:"Book through coop.se while logged in.",status:"official",url:U.coop+"sj/",tags:"tåg train"},
+  {org:"coop",partner:"Stena Line",fig:"up to 25 %",cat:"travel",group:"stena",desc:"Ferries and cruises to Latvia, Poland, Germany and Denmark. 2026 store flyers showed 20–25 %.",how:"Book via coop.se/stenaline.",status:"official",url:U.coop,tags:"färja ferry båt boat kryssning"},
+  {org:"coop",partner:"Tallink Silja Line",fig:"up to 30 %",cat:"travel",group:"tallink",desc:"Cruises to Tallinn, Helsinki and Turku (Åbo). 2026 flyers showed 20–30 %.",how:"Book via coop.se/tallinksiljaline.",status:"official",url:U.coop,tags:"kryssning cruise färja ferry båt finland estland"},
+  {org:"coop",partner:"Hurtigruten",fig:"Discount + bonus",cat:"travel",desc:"Norwegian coastal voyages, and you earn Extrabonus on the booking.",how:"Book through coop.se while logged in.",status:"official",url:U.coop+"hurtigruten/",tags:"kryssning cruise norge norway båt"},
+  {org:"coop",partner:"Destination Gotland",fig:"Discount",cat:"travel",group:"gotland",desc:"Ferries to Gotland.",how:"Via Coop partner offers.",status:"reported",url:U.coop,tags:"färja ferry gotland visby båt"},
+  {org:"coop",partner:"Paddan boat tour, Göteborg",fig:"20 %",cat:"experiences",desc:"Guided canal and harbour tour from Kungsportsplatsen. Code COOP2026 gave 20 % on departures from 4 April to 31 October 2026, so this season is over. Look for a new code in spring.",how:"Code on Strömma’s Coop member page.",status:"ended",url:"https://www.stromma.com/sv-se/stockholm/landing-pages/coop-medlemserbjudande/rundtur-paddan/",tags:"båt boat sightseeing kanal canal hamn harbour göteborg paddan strömma"},
+  {org:"coop",partner:"Live it",fig:"15 %",sub:"+ 5 p/kr ≈ 5 % back",cat:"experiences",group:"liveit",desc:"Selected experiences, plus 5 bonus points per krona in Extrabonus.",how:"Click through from coop.se while logged in.",status:"official",url:U.coop+"live-it/",tags:"upplevelse experience present gift spa"},
+  {org:"coop",partner:"Liseberg",fig:"Discount",cat:"experiences",desc:"Amusement park in Göteborg. Coop’s offer page now says the offer is no longer active.",how:"Watch coop.se for a new Liseberg offer.",status:"ended",url:U.coop+"liseberg/",tags:"nöjespark amusement park göteborg åkband"},
+  {org:"coop",partner:"Readly",fig:"Free trial + bonus",cat:"culture",group:"readly",desc:"Digital magazines and newspapers. Bonus points every month you subscribe; trial length varies by campaign.",how:"Subscribe via coop.se/readly.",status:"reported",url:U.coop,tags:"tidning magazine newspaper läsa read"},
+  {org:"coop",partner:"KICKS",fig:"4 p/kr",sub:"≈ 4 % back",cat:"health",desc:"Makeup, fragrance, skin and hair care. Online only, not in the shops.",how:"Click through from coop.se while logged in. Points can take up to 120 days to appear.",status:"official",url:U.coop+"kicks/",tags:"smink makeup parfym hudvård skincare hår beauty"},
+  {org:"coop",partner:"MEDS",fig:"2 p/kr",sub:"≈ 2 % back",cat:"health",desc:"Online pharmacy health and beauty range. No points on medicines or prescription products.",how:"Click through from coop.se while logged in.",status:"official",url:U.coop+"meds/",tags:"apotek pharmacy hudvård skincare"},
+  {org:"coop",partner:"Synoptik",fig:"25 %",cat:"health",desc:"Glasses and eye care.",how:"Via Coop partner offers.",status:"reported",url:U.coop,tags:"glasögon glasses optiker syn eyes linser"},
+  {org:"coop",partner:"Outdoorexperten",fig:"3 p/kr",sub:"≈ 3 % back",cat:"shopping",desc:"Outdoor clothing and gear, on everything you buy.",how:"Click through from coop.se while logged in.",status:"official",url:U.coop+"outdoorexperten/",tags:"friluftsliv outdoor jacka kläder clothes vandring hiking"},
+  {org:"coop",partner:"Webhallen",fig:"up to 10 p/kr",sub:"≈ up to 10 % back",cat:"shopping",desc:"Gaming, computers and electronics online.",how:"Click through from coop.se while logged in.",status:"official",url:U.coop,tags:"elektronik electronics dator computer gaming spel"},
+  {org:"coop",partner:"Björn Borg",fig:"3 p/kr",sub:"≈ 3 % back",cat:"shopping",group:"bjornborg",desc:"Sportswear and underwear online.",how:"Click through from coop.se while logged in.",status:"official",url:U.coop,tags:"kläder clothes träningskläder underkläder"},
+  {org:"coop",partner:"Ellos",fig:"Extrabonus",cat:"shopping",desc:"Fashion and home products online.",how:"Click through from coop.se while logged in.",status:"official",url:U.coop+"ellos/",tags:"kläder clothes mode fashion hem home"},
+  {org:"coop",partner:"Folksam",fig:"from 20 %",cat:"money",group:"homeins",gname:"Folksam",desc:"Home insurance: 20 % off for rental flats and condos, 25 % for houses, plus Extrabonus. Extra campaign discounts come and go.",how:"Sign via coop.se/folksam.",status:"official",url:U.coop+"folksam/",tags:"försäkring insurance hemförsäkring home"},
+  {org:"coop",partner:"MedMera Bank member loan",fig:"−1 %",sub:"interest rate",cat:"money",desc:"Personal loans of 15 000–600 000 kr with 1 percentage point off the interest rate and a rate guarantee.",how:"Apply with BankID at coop.se.",status:"official",url:"https://www.coop.se/bank-och-betalkort/",tags:"lån loan bank ränta"},
+  {org:"coop",partner:"Fonus",fig:"up to 750 kr",cat:"money",group:"fonus",desc:"Discount on funeral arrangements.",how:"Via Coop partner offers.",status:"reported",url:U.coop,tags:"begravning funeral"},
+  {org:"coop",partner:"Månadsbonus",fig:"from 1 000 kr",sub:"spent per month",cat:"perks",desc:"Bonus on everything you buy at Coop once you pass 1 000 kr in a month, growing with each level. Comparison sites put it at about 1 % at 1 000 kr up to 3 % at 10 000 kr.",how:"Paid automatically as a voucher at the till.",status:"official",url:"https://www.coop.se/medlem/bli-medlem/coop-poang/",tags:"bonus poäng points mat food"},
+  {org:"coop",partner:"Member prices",fig:"Included",cat:"perks",desc:"Lower prices on selected products in store and online, with weekly offers in the Coop app.",how:"Scan your member card or app.",status:"official",url:"https://www.coop.se/medlem/",tags:"medlemspris mat food erbjudanden app"},
+
+  // ---- Swedbank ----
+  {org:"swb",partner:"Björn Borg",fig:"20 %",cat:"shopping",group:"bjornborg",needs:"Mastercard Guld",desc:"The whole online range. Valid through 2026.",how:SWHOW,status:"official",url:U.swG,tags:"kläder clothes träningskläder underkläder kreditkort"},
+  {org:"swb",partner:"Elite Hotels",fig:"up to 22 %",sub:"off day prices",cat:"travel",needs:"Mastercard Guld or Platinum",desc:"About 40 Elite hotels in Sweden, any day subject to availability, through 2026. Guld gives up to 20 %, Platinum up to 22 %.",how:SWHOW,status:"official",url:U.swP,tags:"hotell hotel weekend kreditkort"},
+  {org:"swb",partner:"Readly",fig:"100 days free",cat:"culture",group:"readly",needs:"Mastercard Guld",desc:"Unlimited reading of more than 8 000 magazines and newspapers for 100 days, worth 496 kr. No commitment.",how:SWHOW,status:"official",url:U.swG,tags:"tidning magazine newspaper läsa read kreditkort"},
+  {org:"swb",partner:"Klippans Yllefabrik",fig:"up to 40 %",cat:"home",needs:"Mastercard Guld",desc:"Classic wool blankets in many patterns and colours.",how:SWHOW,status:"official",url:U.swG,tags:"pläd filt blanket ull wool inredning kreditkort"},
+  {org:"swb",partner:"Saddler",fig:"up to 50 %",cat:"shopping",needs:"Mastercard Platinum",desc:"Leather bags, toiletry cases and accessories for women and men. Valid through 2026.",how:SWHOW,status:"official",url:U.swP,tags:"läder leather väska bag accessoarer kreditkort"},
+  {org:"swb",partner:"The Resort Co",fig:"30 %",cat:"shopping",needs:"Mastercard Platinum",desc:"Holiday clothing: polo shirts, t-shirts, shirts, swim shorts and sunglasses. Valid through 2026.",how:SWHOW,status:"official",url:U.swP,tags:"kläder clothes badbyxor solglasögon kreditkort"},
+  {org:"swb",partner:"Mastercard Priceless",fig:"Presales",cat:"culture",needs:"Any Swedbank Mastercard",desc:"Early access to concert and event tickets, plus Mastercard experiences. Works with the ordinary bank card too.",how:"In the app: Kort → your card → Erbjudande från Mastercard.",status:"official",url:U.swN,tags:"konsert concert biljett ticket förköp bankkort"},
+  {org:"swb",partner:"Tapster",fig:"40 %",cat:"shopping",needs:"Any Swedbank customer",desc:"A ring, key fob or bracelet you can pay with like a contactless card.",how:"Code swedbankse40 at checkout. From the December 2025 customer newsletter.",status:"reported",url:U.swN,tags:"betalring payment ring wearable"},
+  {org:"swb",partner:"Bridge & down-payment loan",fig:"0 %",sub:"interest",cat:"money",needs:"Swedbank mortgage",desc:"Interest-free bridge loan or down-payment loan with a Swedbank mortgage, paid out by 31 December 2026. Terms may change.",how:"Ask when you apply for the mortgage. From the December 2025 newsletter.",status:"reported",url:U.swN,tags:"bolån mortgage lån loan överbryggningslån handpenning ränta"},
+  {org:"swb",partner:"Cheaper card fee",fig:"−200 kr",sub:"a year on Guld",cat:"perks",needs:"Nyckelkund package",desc:"Lower yearly fee on the credit cards: Mastercard Guld 295 kr instead of 495 kr, Platinum 1 400 kr instead of 1 700 kr.",how:"Applied automatically when the card is part of Nyckelkund.",status:"official",url:U.swN,tags:"nyckelkund årsavgift fee kreditkort"},
+  {org:"swb",partner:"Valvet",fig:"Included",cat:"perks",needs:"Private Banking",desc:"Swedbank’s benefits service with hotel and event discounts in Sweden and abroad, for example 20 % at SIRO Porto Montenegro and 45 days of free Storytel.",how:"Ask your Private Banking adviser for access.",status:"official",url:"https://www.swedbank.se/privat/vara-kundpaket/private-banking/valvet.html",tags:"hotell hotel event storytel ljudbok"},
+
+  // ---- Trygg-Hansa ----
+  {org:"th",partner:"Verisure",fig:"5 980 kr off",sub:"+ 89 kr/mo off",cat:"home",needs:"Trygg-Hansa customer",desc:"Installation and monthly fee for a home alarm with GuardVision. The monitoring centre can see and hear what happens and send guards or police.",how:"Use the Verisure link on Trygg-Hansa’s home benefits page.",status:"official",url:U.thK+"hus-och-hem",tags:"larm alarm hemlarm inbrott burglary"},
+  {org:"th",partner:"Beijer Byggmaterial",fig:"10 %",cat:"home",needs:"Trygg-Hansa customer",desc:"Regular prices in store and on order items. Can’t be combined with other offers or campaign prices.",how:"Show your insurance document from Mina sidor at the till.",status:"official",url:U.thK+"hus-och-hem",tags:"bygg building renovering renovation virke"},
+  {org:"th",partner:"SmartDNA",fig:"10 %",cat:"home",needs:"Trygg-Hansa customer",desc:"SSF-approved theft marking for bikes, tools, computers, cars, boats and more.",how:"Code Trygg23 at smartdna.se.",status:"official",url:U.thK+"hus-och-hem",tags:"stöldmärkning theft marking cykel bike bil car båt"},
+  {org:"th",partner:"Croisette estate agents",fig:"Free valuation",cat:"home",needs:"Trygg-Hansa customer",desc:"Free valuation and advice when you sell your home or want to know what it’s worth.",how:"Book through the Croisette link on the home benefits page.",status:"official",url:U.thK+"hus-och-hem",tags:"mäklare estate agent värdering bostad sälja"},
+  {org:"th",partner:"Adresslåset",fig:"Free",cat:"home",desc:"Svensk Adressändring’s address lock stops anyone from redirecting your post to another address.",how:"Activate through the link on the home benefits page.",status:"official",url:U.thK+"hus-och-hem",tags:"adressändring post mail bedrägeri fraud"},
+  {org:"th",partner:"Besikta Bilprovning",fig:"15 %",cat:"car",needs:"Trygg-Hansa customer",desc:"Inspection for vehicles up to 3 500 kg (cars, motorcycles, light trucks, trailers and caravans) at more than 150 stations. New bookings only.",how:"Code TRYGGBX at besikta.se/boka or on 0774-400 800.",status:"official",url:U.thK+"bilen",tags:"besiktning inspection bil car mc husvagn"},
+  {org:"th",partner:"Spotguard tracker",fig:"Discount",cat:"car",needs:"Trygg-Hansa customer",desc:"Hidden GPS tracker from GSFleet. With an approved tracker you pay no excess if the car is stolen.",how:"Code TH at gsfleet.io/bestallning.",status:"official",url:U.thK+"bilen",tags:"gps spårsändare tracker stöld theft självrisk bil"},
+  {org:"th",partner:"Get a Pet",fig:"50 %",sub:"off ads",cat:"pets",desc:"Marketplace for buying and selling dogs and cats. Free litter insurance through the same partner.",how:"Code TH50 at getapet.com.",status:"official",url:U.thK+"hund-och-katt",tags:"hund dog katt cat valp puppy kattunge annons"},
+  {org:"th",partner:"Valpbag",fig:"Free",cat:"pets",desc:"Puppy starter bag with a travel water bowl, food samples and a toy.",how:"Order at valpbag.se.",status:"official",url:U.thK+"hund-och-katt",tags:"hund dog valp puppy"},
+  {org:"th",partner:"Home insurance",fig:"10 %",sub:"first year",cat:"money",group:"homeins",gname:"first year",desc:"Campaign discount on new home insurance.",how:"Buy at trygghansa.se.",status:"official",url:U.th+"forsakringar/hemforsakring",tags:"hemförsäkring home insurance försäkring"},
+  {org:"th",partner:"Samlingsrabatt",fig:"up to 20 %",cat:"money",desc:"Discount when you have several insurances with Trygg-Hansa. The size depends on which ones you have.",how:"Applied automatically.",status:"official",url:U.th+"forsakringar/samlingsrabatt",tags:"försäkring insurance bundle samla"},
+  {org:"th",partner:"New-policy campaigns",fig:"5–50 %",sub:"first year",cat:"money",desc:"Right now: 5 % on car insurance bought online, 50 % on child insurance, and 10–15 % on dog and cat insurance until 11 January 2027.",how:"Buy online at trygghansa.se.",status:"official",url:U.th,tags:"bilförsäkring car barnförsäkring child djurförsäkring pet hund katt"},
+  {org:"th",partner:"SAS EuroBonus points",fig:"Coming",cat:"perks",desc:"SAS and Trygg-Hansa announced in June 2026 that EuroBonus members will earn points on selected insurances. Which ones and how many points isn’t published yet.",how:"Watch trygghansa.se or the EuroBonus partner page.",status:"reported",url:"https://www.sasgroup.net/newsroom/press-releases/2026/sas-eurobonus-enters-partnership-with-the-tryg-group/",tags:"eurobonus sas poäng points flyg flight"},
+
+  // ---- Unionen ----
+  {org:"uni",partner:"Income insurance",fig:"Included",cat:"perks",desc:"Tops up your a-kassa if you lose your job, on salaries up to 60 000 kr a month. No extra cost, and you can add extra cover.",how:"Apply for compensation at unionen.se.",status:"official",url:"https://www.unionen.se/medlemskapet/inkomstforsakring",tags:"inkomstförsäkring income insurance arbetslös unemployment a-kassa"},
+  {org:"uni",partner:"Advice & negotiation help",fig:"Included",cat:"perks",desc:"Member advice on employment, your rights, difficult situations at work and your next career step, plus help when you negotiate.",how:"Contact Unionen’s medlemsrådgivning.",status:"official",url:"https://www.unionen.se/medlemskapet/forhandlingshjalp",tags:"rådgivning advice juridik legal arbetsrätt employment förhandling karriär career"},
+  {org:"uni",partner:"Salary statistics",fig:"Included",cat:"perks",desc:"Market salaries for your job, plus tips to prepare for your salary talk.",how:"Log in at unionen.se.",status:"official",url:"https://www.unionen.se/rad-och-stod/om-lon/marknadsloner",tags:"lön salary lönesamtal marknadslön"},
+  {org:"uni",partner:"Kollega",fig:"Included",cat:"perks",desc:"Unionen’s member magazine about working life.",how:"Sent to members.",status:"official",url:U.uniF+"kollega",tags:"tidning magazine"},
+  {org:"uni",partner:"TCO member offers",fig:"After login",cat:"perks",desc:"Shared TCO discounts at Elite Hotels, Viking Line, Tallink, bio.se and Linas Matkasse. The amounts only show after you log in.",how:"Log in at unionen.se and open Medlemsförmåner.",status:"official",url:"https://www.unionen.se/medlemskapet/medlemsformaner",tags:"elite hotels viking line tallink silja bio cinema linas matkasse food hotell kryssning cruise"},
+  {org:"uni",partner:"If home & house insurance",fig:"15 %",cat:"money",group:"homeins",gname:"If",desc:"15 % off home and house insurance and 5 % off car insurance. If you become long-term unemployed you don’t pay the premium, as long as you’ve been a member and an If customer for at least 12 months.",how:"Buy via If’s Unionen page.",status:"official",url:"https://www.if.se/privat/partner/unionen/startsida",tags:"hemförsäkring home insurance villaförsäkring bilförsäkring car försäkring"},
+  {org:"uni",partner:"Danske Bank mortgage",fig:"Member terms",cat:"money",desc:"Mortgage on favourable terms for members. Unionen doesn’t publish the rate.",how:"Contact Danske Bank and say you’re a Unionen member.",status:"official",url:U.uniF+"bolan-medlemslan",tags:"bolån mortgage lån loan bank ränta"},
+  {org:"uni",partner:"First Hotels",fig:"15 %",cat:"travel",desc:"33 centrally located hotels across Scandinavia.",how:"Booking details on Unionen’s Bo och resa page.",status:"official",url:U.uniF+"bo-och-resa",tags:"hotell hotel weekend"},
+  {org:"uni",partner:"Scandic",fig:"12 %",cat:"travel",group:"scandic",desc:"Flex, Change and Save rates, any day of the week.",how:"Booking details on Unionen’s Bo och resa page.",status:"official",url:U.uniF+"bo-och-resa",tags:"hotell hotel weekend"},
+  {org:"uni",partner:"Strawberry hotels",fig:"15 %",cat:"travel",desc:"All room types at Strawberry hotels (formerly Nordic Choice) in the Nordics when you arrive Thursday to Sunday.",how:"Booking details on Unionen’s Bo och resa page.",status:"official",url:U.uniF+"bo-och-resa",tags:"hotell hotel weekend nordic choice clarion comfort quality"},
+  {org:"uni",partner:"Tännäskröket",fig:"20 %",cat:"travel",desc:"Accommodation at the Härjedalen ski resort. Listed for winter 2025/26, so check whether it runs this season.",how:"Booking details on Unionen’s Bo och resa page.",status:"reported",url:U.uniF+"bo-och-resa",tags:"skidor ski fjäll mountain härjedalen tänndalen"},
+  {org:"uni",partner:"Actic",fig:"20 %",cat:"health",group:"actic",desc:"Training cards at about 100 gyms across Sweden.",how:"Via the Actic offer page at unionen.se.",status:"official",url:U.uniF+"halsa",tags:"gym träning fitness simhall swim"},
+  {org:"uni",partner:"Mindfully",fig:"45 days free",sub:"then 20 % off",cat:"health",desc:"Meditation and mindfulness app.",how:"Via the Mindfully offer page at unionen.se.",status:"official",url:U.uniF+"halsa",tags:"meditation mindfulness app stress sömn sleep"},
+
+  // ---- ICA ----
+  {org:"ica",partner:"Stammis bonus",fig:"up to 150 kr",sub:"a month",cat:"perks",desc:"Fixed bonus each month: 25 kr when you spend 2 000 kr, 50 kr at 4 000 kr, 75 kr at 6 000 kr and 150 kr above 8 000 kr. That is at most about 1.9 %.",how:"Scan your Stammis card or the ICA app at the till. Paid the month after.",status:"official",url:U.icaB,tags:"bonus poäng points mat food"},
+  {org:"ica",partner:"Personal offers",fig:"Included",cat:"perks",desc:"Lower prices on products you often buy, picked from your own shopping.",how:"Activate in the ICA app or show your Stammis card.",status:"official",url:U.icaB,tags:"erbjudanden offers mat food app"},
+  {org:"ica",partner:"Buffé magazine",fig:"Free",sub:"over 1 800 kr/mo",cat:"perks",desc:"ICA’s food magazine, in print or digital, when you spend more than 1 800 kr a month.",how:"Sent automatically.",status:"official",url:U.icaB,tags:"tidning magazine mat recept recipes"},
+  {org:"ica",partner:"Double bonus",fig:"2× bonus",cat:"money",needs:"ICA Banken card",desc:"Double Stammis bonus on your shopping when you pay with an ICA Banken card.",how:"Pay with the card at ICA.",status:"official",url:"https://www.icabanken.se/kort-och-betala/dubbel-bonus/",tags:"bank kort card bonus"},
+  {org:"ica",partner:"ICA Banken mortgage",fig:"Lower rate",cat:"money",desc:"Mortgage rate discount for Stammis members. ICA doesn’t publish the size.",how:"Apply at icabanken.se.",status:"official",url:"https://www.icabanken.se/lana/bolan/",tags:"bolån mortgage lån loan ränta bank"},
+  {org:"ica",partner:"ICA Försäkring review",fig:"100 kr",sub:"in bonus",cat:"money",desc:"Book an insurance review with ICA Försäkring and get 100 kr in Stammis bonus.",how:"Book a meeting at icaforsakring.se.",status:"official",url:"https://www.icaforsakring.se/ica-stammis-forsakringsgenomgang-boka-mote/",tags:"försäkring insurance"},
+  {org:"ica",partner:"Bixia",fig:"500 kr",sub:"in bonus",cat:"home",desc:"Stammis bonus when you sign a smart electricity contract.",how:ICAHOW,status:"official",url:U.icaP+"bixia/",tags:"el electricity energi elavtal"},
+  {org:"ica",partner:"Viking Line",fig:"up to 40 %",cat:"travel",group:"viking",desc:"Baltic cruises.",how:ICAHOW,status:"official",url:U.icaP+"vikingline/",tags:"kryssning cruise färja ferry båt"},
+  {org:"ica",partner:"Holiday Club Åre",fig:"40 %",cat:"travel",desc:"Stays in central Åre on weekdays.",how:ICAHOW,status:"official",url:U.icaP+"holiday-club/",tags:"åre fjäll ski skidor hotell hotel"},
+  {org:"ica",partner:"Countryside Hotels",fig:"20 %",cat:"travel",desc:"Participating hotels in the Countryside group of historic and country hotels.",how:ICAHOW,status:"official",url:U.icaP+"countryside-hotels/",tags:"hotell hotel herrgård manor weekend"},
+  {org:"ica",partner:"Hertz",fig:"up to 20 %",cat:"travel",desc:"Car rental. Listed as a current campaign.",how:ICAHOW,status:"official",url:U.icaP+"hertz/",tags:"hyrbil car rental bil"},
+  {org:"ica",partner:"Idre Fjäll",fig:"up to 20 %",cat:"travel",desc:"Accommodation in Idre. The offer page mentions the autumn break, so check which dates apply.",how:ICAHOW,status:"official",url:U.icaP+"idre/",tags:"fjäll ski skidor idre stuga cabin"},
+  {org:"ica",partner:"First Camp",fig:"up to 15 %",cat:"travel",group:"firstcamp",desc:"Cabins and camping.",how:ICAHOW,status:"official",url:U.icaP+"first-camp/",tags:"camping stuga cabin husvagn husbil semester"},
+  {org:"ica",partner:"Destination Gotland",fig:"15 %",cat:"travel",group:"gotland",desc:"Ferries to Gotland for a mini-break.",how:ICAHOW,status:"official",url:U.icaP+"destination-gotland/",tags:"färja ferry gotland visby båt"},
+  {org:"ica",partner:"Ving",fig:"up to 1 000 kr",sub:"off trips",cat:"travel",desc:"Package holidays.",how:ICAHOW,status:"official",url:U.icaP+"ving/",tags:"charter resa trip semester flyg"},
+  {org:"ica",partner:"Scandic",fig:"Stammis price",cat:"travel",group:"scandic",desc:"All Scandic hotels. The size of the discount isn’t stated.",how:ICAHOW,status:"official",url:U.icaP+"scandic/",tags:"hotell hotel weekend"},
+  {org:"ica",partner:"Svenska Spahotell",fig:"20 %",cat:"experiences",desc:"Spa experiences at about 50 spa hotels.",how:ICAHOW,status:"official",url:U.icaP+"svenska-spahotell/",tags:"spa hotell hotel upplevelse"},
+  {org:"ica",partner:"Min Doktor",fig:"100 kr off",cat:"health",desc:"Travel vaccines. The offer may end soon.",how:ICAHOW,status:"official",url:U.icaP+"min-doktor/",tags:"vaccin vaccination resa travel"},
+  {org:"ica",partner:"Filmstaden",fig:"20 %",sub:"Mon & Tue only",cat:"culture",group:"filmstaden",desc:"All tickets, including VIP, IMAX and iSense, on Mondays and Tuesdays that aren’t public holidays. Book by 31 December 2026.",how:"Log in at ica.se as a Stammis to get a discount code for your next visit.",status:"official",url:U.icaP+"bio/",tags:"bio cinema movie film biljett imax vip"},
+  {org:"ica",partner:"TV4 Play",fig:"Half price",sub:"+ bonus",cat:"culture",desc:"Streaming subscription at half price, plus Stammis bonus.",how:ICAHOW,status:"official",url:U.icaP+"tv4-play/",tags:"streaming tv"},
+  {org:"ica",partner:"BookBeat",fig:"Bonus",cat:"culture",group:"bookbeat",desc:"Stammis bonus when you subscribe. The amount isn’t stated.",how:ICAHOW,status:"official",url:U.icaP+"bookbeat/",tags:"ljudbok audiobook books böcker streaming"},
+  {org:"ica",partner:"Stammis Husdjur",fig:"Free club",cat:"pets",desc:"ICA’s club for dog and cat owners.",how:"Join at ica.se.",status:"official",url:"https://www.ica.se/stammis/stammis-husdjur/",tags:"hund dog katt cat"}
+];
+
+const GROUPS = {
+  homeins:{title:"Home insurance",verdict:"Folksam via Coop and Gjensidige via Hyresgästföreningen both give about 20 %. If via Unionen gives 15 %, and you pay nothing while long-term unemployed. Trygg-Hansa gives 10 % the first year, plus up to 20 % if you bundle. Get quotes for the same cover from each."},
+  filmstaden:{title:"Filmstaden",merge:true,best:null,desc:"Cinema tickets at Filmstaden.",verdict:"It depends on the day. On ordinary Mondays and Tuesdays, ICA’s 20 % is cheaper on tickets under about 144 kr, and it is the only one that covers IMAX and VIP seats. The rest of the week only Hyresgästföreningen’s 115 kr applies."},
+  viking:{title:"Viking Line",merge:true,best:"ica",desc:"Baltic cruises from Stockholm.",verdict:"ICA’s up to 40 % is the only stated figure. Hyresgästföreningen runs member campaigns now and then, so compare when one is on."},
+  firstcamp:{title:"First Camp",merge:true,best:null,desc:"Cabins and camping in Sweden, Norway and Denmark.",verdict:"Both give 15 %. Use whichever is easier to book."},
+  gotland:{title:"Destination Gotland",merge:true,best:"ica",desc:"Ferries to Gotland.",verdict:"ICA states 15 %. Coop doesn’t publish its figure, so start with ICA."},
+  scandic:{title:"Scandic",merge:true,best:"uni",desc:"Hotels across the Nordics.",verdict:"Unionen’s 12 % is the only stated figure. Check ICA’s Stammis price for the same night."},
+  bookbeat:{title:"BookBeat",merge:true,best:null,desc:"Audiobooks and e-books.",verdict:"Hyresgästföreningen’s 12 free weeks is from 2024, and ICA doesn’t state its bonus. Check both offer pages."},
+  actic:{title:"Actic",merge:true,best:null,desc:"Gym and swimming memberships.",verdict:"Both list 20 %. Unionen’s offer is confirmed on its own page, so start there."},
+  bjornborg:{title:"Björn Borg",merge:true,best:"swb",desc:"Sportswear and underwear, online.",verdict:"Mastercard Guld gives 20 % off the online range, against about 3 % back through Coop. Pay with Guld."},
+  readly:{title:"Readly",merge:true,best:null,desc:"Digital magazines and newspapers.",verdict:"Mastercard Guld gives 100 free days. Coop adds bonus points every month you stay subscribed, so it pays more if you keep Readly long term."},
+  stena:{title:"Stena Line",merge:true,best:"coop",desc:"Ferries and cruises, including from Göteborg to Kiel and Frederikshavn.",verdict:"Coop is usually higher: up to 25 % in 2026 campaigns against a steady 10 % via Hyresgästföreningen. Check both for your route and date."},
+  tallink:{title:"Tallink Silja Line",merge:true,best:"hgf",desc:"Cruises from Stockholm to Tallinn, Helsinki and Turku (Åbo).",verdict:"Hyresgästföreningen goes higher (35 % against 30 %), but both vary by cabin and day. Price the same sailing through both."},
+  liveit:{title:"Live it",merge:true,best:"coop",desc:"Experience gifts, from spa days to adventure activities.",verdict:"Same 15 % off, but Coop adds 5 bonus points per krona, about 5 % back. Book through Coop."},
+  fonus:{title:"Fonus",merge:true,best:null,desc:"Discount on funeral arrangements.",verdict:"Hyresgästföreningen lists the larger discount. Neither figure is confirmed, so ask Fonus which one applies."},
+  sj:{title:"SJ",merge:true,best:"coop",desc:"Train tickets.",verdict:"Only Coop now. Naturskyddsföreningen’s 10 % ended on 31 August 2026."}
+};
+
+// Card-specific text inside a merged entry; "" hides a line that only repeats the shared description
+const ODESC = {
+  "hgf:stena":"", "coop:stena":"2026 store flyers showed 20–25 %.",
+  "hgf:tallink":"Selected cruises and regular sailings. Not on special cruises, limited places, fuel and emission surcharges extra.",
+  "coop:tallink":"2026 store flyers showed 20–30 %.",
+  "hgf:liveit":"", "hgf:fonus":"Listed by a local branch in 2024.", "coop:fonus":"",
+  "nsf:sj":"Ended on 31 August 2026 after nine years. Older pages may still list it.",
+  "coop:sj":"Campaign weeks have given 15 % on tickets and pre-ordered food, plus bonus points on the whole purchase.",
+  "coop:bjornborg":"", "coop:readly":"Bonus points every month you subscribe. Trial length varies by campaign.",
+  "hgf:actic":"",
+  "ica:viking":"", "hgf:firstcamp":"More than 70 sites. Dogs welcome at every site.", "ica:firstcamp":"",
+  "coop:gotland":"", "ica:gotland":"", "hgf:bookbeat":"Free trial. Listed by a local branch in 2024."
+};
+
+const KEY = "wallet-discount-filters";
+const state = {orgs:new Set(Object.keys(ORGS)), cat:"all", q:"", official:false, ended:false};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(s){
+    if(Array.isArray(s.hidden)) s.hidden.forEach(o=>state.orgs.delete(o));
+    if(s.cat && (s.cat==="all" || CATNAME[s.cat])) state.cat = s.cat;
+    state.official = !!s.official; state.ended = !!s.ended;
+  }
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({hidden:Object.keys(ORGS).filter(k=>!state.orgs.has(k)),cat:state.cat,official:state.official,ended:state.ended})); }catch(e){} }
+
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+OFFERS.forEach((o,i)=>{ o.id=i; o.hay = norm([o.partner,o.desc,o.tags||"",o.needs||"",CATNAME[o.cat],ORGS[o.org].name,o.fig].join(" ")); });
+
+const $ = id => document.getElementById(id);
+const q = $("q"), clear = $("clear");
+
+function terms(){ return norm(state.q).split(/\s+/).filter(Boolean); }
+function matches(o, t, ignoreCat, ignoreOrg){
+  if(!ignoreOrg && !state.orgs.has(o.org)) return false;
+  if(!ignoreCat && state.cat!=="all" && o.cat!==state.cat) return false;
+  if(state.official && o.status!=="official") return false;
+  if(!state.ended && o.status==="ended") return false;
+  return t.every(w=>o.hay.includes(w));
+}
+function hl(text, t){
+  const raw = String(text);
+  if(!t.length) return esc(raw);
+  const n = norm(raw);
+  const marks = [];
+  t.forEach(w=>{ let i=n.indexOf(w); while(i>-1){ marks.push([i,i+w.length]); i=n.indexOf(w,i+w.length); } });
+  if(!marks.length) return esc(raw);
+  marks.sort((a,b)=>a[0]-b[0]);
+  const merged=[]; marks.forEach(m=>{ const l=merged[merged.length-1]; if(l && m[0]<=l[1]) l[1]=Math.max(l[1],m[1]); else merged.push(m.slice()); });
+  let res="", pos=0;
+  merged.forEach(([a,b])=>{ res+=esc(raw.slice(pos,a))+"<mark>"+esc(raw.slice(a,b))+"</mark>"; pos=b; });
+  return res+esc(raw.slice(pos));
+}
+
+function renderCards(){
+  const t = terms();
+  $("cards").innerHTML = Object.entries(ORGS).map(([k,o])=>{
+    const n = OFFERS.filter(x=>x.org===k && matches(x,t,false,true)).length;
+    const on = state.orgs.has(k);
+    return `<button type="button" class="mcard c-${k}" data-org="${k}" aria-pressed="${on}" aria-label="${esc(o.name)}, ${n} ${n===1?"offer":"offers"}">
+      <span class="nm">${esc(o.card)}<span class="role">${esc(o.role)}</span></span>
+      <span class="ft"><span class="cnt">${n}<small>${n===1?"offer":"offers"}</small></span><span class="state"></span></span>
+    </button>`;
+  }).join("");
+}
+
+function renderChips(){
+  const t = terms();
+  const all = OFFERS.filter(o=>matches(o,t,true)).length;
+  const chips = [["all","All",all]].concat(CATS.map(([k,l])=>[k,l,OFFERS.filter(o=>o.cat===k && matches(o,t,true)).length]));
+  $("chips").innerHTML = chips.map(([k,l,n])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="${state.cat===k}" ${n===0&&state.cat!==k?"disabled":""}>${esc(l)} <span class="n">${n}</span></button>`).join("");
+}
+
+function offerHTML(o,t){
+  const org = ORGS[o.org];
+  const long = o.fig.length > 8 ? " long" : "";
+  const st = o.status==="official" ? `<span class="st official">Official page</span>`
+    : o.status==="reported" ? `<span class="st reported" title="Listed by a local branch, an older newsletter or a third-party site, not confirmed on a current official page">Check before use</span>`
+    : `<span class="st ended">Ended</span>`;
+  return `<article class="offer o-${o.org}${o.status==="ended"?" ended":""}">
+    <div class="fig${long}">${esc(o.fig)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</div>
+    <div class="ob">
+      <div class="oh"><h3>${hl(o.partner,t)}</h3><span class="tag">${esc(org.tag)}</span></div>
+      ${o.needs?`<p class="needs">Needs ${hl(o.needs,t)}</p>`:""}
+      <p>${hl(o.desc,t)}</p>
+      <p class="how"><b>How:</b> ${esc(o.how)}</p>
+      <div class="of"><a href="${esc(o.url)}" target="_blank" rel="noopener">Source ↗</a>${st}</div>
+    </div>
+  </article>`;
+}
+
+function statusHTML(o){
+  return o.status==="official" ? `<span class="st official">Official page</span>`
+    : o.status==="reported" ? `<span class="st reported" title="Listed by a local branch, an older newsletter or a third-party site, not confirmed on a current official page">Check before use</span>`
+    : `<span class="st ended">Ended</span>`;
+}
+const orgIdx = k => Object.keys(ORGS).indexOf(k);
+function entries(list){
+  const out = [], seen = new Set();
+  const single = o => ({type:"single",o,cat:o.cat,name:o.partner,ended:o.status==="ended"});
+  list.forEach(o=>{
+    const G = o.group && GROUPS[o.group];
+    if(!G || !G.merge){ out.push(single(o)); return; }
+    if(seen.has(o.group)) return;
+    seen.add(o.group);
+    const members = list.filter(x=>x.group===o.group);
+    if(members.length<2){ out.push(single(o)); return; }
+    members.sort((a,b)=>((b.org===G.best)-(a.org===G.best)) || ((a.status==="ended")-(b.status==="ended")) || orgIdx(a.org)-orgIdx(b.org));
+    out.push({type:"merged",g:o.group,members,cat:o.cat,name:G.title,ended:members.every(m=>m.status==="ended")});
+  });
+  return out;
+}
+function mergedHTML(e,t){
+  const G = GROUPS[e.g];
+  const opts = e.members.map(o=>{
+    const isBest = G.best===o.org && o.status!=="ended";
+    const key = o.org+":"+e.g;
+    const text = key in ODESC ? ODESC[key] : o.desc;
+    return `<div class="mopt o-${o.org}${isBest?" best":""}${o.status==="ended"?" ended":""}">
+      <div class="mrow"><span class="tag">${esc(ORGS[o.org].tag)}</span>${isBest?'<span class="bestpill">Best</span>':""}</div>
+      <div class="fig">${esc(o.fig)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</div>
+      ${o.needs?`<p class="needs">Needs ${hl(o.needs,t)}</p>`:""}
+      ${text?`<p>${hl(text,t)}</p>`:""}
+      <p class="how"><b>How:</b> ${esc(o.how)}</p>
+      <div class="of"><a href="${esc(o.url)}" target="_blank" rel="noopener">Source ↗</a>${statusHTML(o)}</div>
+    </div>`;
+  }).join("");
+  const n = new Set(e.members.map(m=>m.org)).size;
+  return `<article class="offer merged">
+    <div class="mhead"><div class="oh"><h3>${hl(G.title,t)}</h3><span class="mcount">${n} cards</span></div>${G.desc?`<p>${hl(G.desc,t)}</p>`:""}</div>
+    <div class="mopts">${opts}</div>
+    <p class="verdict"><b>Which to use:</b> ${esc(G.verdict)}</p>
+  </article>`;
+}
+
+function overlapHTML(){
+  const rows = Object.entries(GROUPS).filter(([g,info])=>!info.merge).map(([g,info])=>{
+    const items = OFFERS.filter(o=>o.group===g && state.orgs.has(o.org) && (!state.official || o.status!=="reported"));
+    if(new Set(items.map(i=>i.org)).size < 2) return "";
+    const lines = items.map(o=>{
+      const notes = [o.gname, o.gname?null:o.sub, o.needs, o.status==="ended"?"ended":o.status==="reported"?"unconfirmed":null].filter(Boolean);
+      return `<div class="oline o-${o.org}${o.status==="ended"?" ended":""}"><span class="tag">${esc(ORGS[o.org].tag)}</span><b>${esc(o.fig)}</b>${notes.length?`<span class="x">${esc(notes.join(" · "))}</span>`:""}</div>`;
+    }).join("");
+    return `<div class="orow"><h3>${esc(info.title)}</h3><div class="opts-list">${lines}</div><p class="verdict">${esc(info.verdict)}</p></div>`;
+  }).filter(Boolean);
+  if(!rows.length) return "";
+  return `<section class="sec" aria-labelledby="ov"><h2 id="ov">Compare before you buy</h2><p class="sub">Different companies give similar deals through your cards.</p><div class="overlap">${rows.join("")}</div></section>`;
+}
+
+function render(){
+  const t = terms();
+  const list = OFFERS.filter(o=>matches(o,t));
+  renderCards(); renderChips();
+  $("count").textContent = `${list.length} ${list.length===1?"offer":"offers"}`;
+  clear.hidden = !state.q;
+  let html = "";
+  if(!t.length && state.cat==="all") html += overlapHTML();
+  if(!list.length){
+    const why = state.orgs.size===0 ? "All cards are hidden." : state.q ? `Nothing matches “${esc(state.q)}”.` : "No offers in this view.";
+    html += `<div class="empty"><strong>No discounts here</strong>${why} Try another word, such as the shop name or “tåg”, “hotel” or “apotek”.<br><button type="button" id="reset">Clear search and filters</button></div>`;
+  } else {
+    const ents = entries(list);
+    CATS.forEach(([k,l])=>{
+      const items = ents.filter(e=>e.cat===k).sort((a,b)=>(a.ended-b.ended) || ((b.type==="merged")-(a.type==="merged")) || a.name.localeCompare(b.name,"sv"));
+      if(!items.length) return;
+      const n = list.filter(o=>o.cat===k).length;
+      html += `<section class="sec" aria-labelledby="c-${k}"><h2 id="c-${k}">${esc(l)} <span class="n">${n}</span></h2><div class="grid">${items.map(e=>e.type==="merged"?mergedHTML(e,t):offerHTML(e.o,t)).join("")}</div></section>`;
+    });
+  }
+  $("results").innerHTML = html;
+  const r = $("reset");
+  if(r) r.addEventListener("click", ()=>{ state.q=""; q.value=""; state.cat="all"; state.official=false; state.orgs=new Set(Object.keys(ORGS)); $("officialOnly").checked=false; save(); render(); q.focus(); });
+}
+
+$("cards").addEventListener("click", e=>{
+  const b = e.target.closest(".mcard"); if(!b) return;
+  const k = b.dataset.org;
+  state.orgs.has(k) ? state.orgs.delete(k) : state.orgs.add(k);
+  save(); render();
+  const nb = document.querySelector(`.mcard[data-org="${k}"]`); if(nb) nb.focus({preventScroll:true});
+});
+$("chips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b || b.disabled) return;
+  state.cat = b.dataset.cat; save(); render();
+  const nb = document.querySelector(`.chip[data-cat="${state.cat}"]`); if(nb) nb.focus({preventScroll:true});
+});
+let tmr;
+q.addEventListener("input", ()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ state.q=q.value.trim(); render(); },80); });
+q.addEventListener("keydown", e=>{ if(e.key==="Escape"){ q.value=""; state.q=""; render(); } });
+clear.addEventListener("click", ()=>{ q.value=""; state.q=""; render(); q.focus(); });
+$("officialOnly").checked = state.official;
+$("showEnded").checked = state.ended;
+$("officialOnly").addEventListener("change", e=>{ state.official=e.target.checked; save(); render(); });
+$("showEnded").addEventListener("change", e=>{ state.ended=e.target.checked; save(); render(); });
+
+render();
+})();
+</script>
+
+</body></html>
